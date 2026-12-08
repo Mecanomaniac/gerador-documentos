@@ -1,0 +1,164 @@
+/* Documentos em tamanho real (mm). As cores vêm das variáveis --escuro, --medio, --acento e --claro. */
+
+.pagina, .faces { --escuro: #1d2a44; --medio: #33476f; --acento: #c9a14f; --claro: #fbf8f1; }
+.pagina { position: relative; overflow: hidden; background: #fff; box-sizing: border-box; color: #1b1f27;
+  font-family: 'Inter', system-ui, sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.pagina *, .faces * { box-sizing: border-box; }
+.pagina p, .faces p, .pagina h1 { margin: 0; }
+
+/* ============================================================ CARTEIRINHA (85,6 × 54 mm) */
+
+.cartao { position: relative; width: 85.6mm; height: 54mm; overflow: hidden; border-radius: 3.2mm;
+  font-family: 'Inter', system-ui, sans-serif; color: #1b1f27; background: #fff;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.pagina-cartao .cartao { border-radius: 0; }
+.cartao .area { position: absolute; inset: 0; }
+.cartao img { display: block; }
+
+.selo-iniciais { display: inline-flex; align-items: center; justify-content: center; border-radius: 50%;
+  background: var(--acento); color: var(--escuro); font-family: 'Cinzel', serif; font-weight: 700; }
+.selo-iniciais span { line-height: 1; }
+
+/* frente */
+.cartao-frente { background: linear-gradient(160deg, #ffffff 0%, var(--claro) 100%); }
+.cartao-frente .dagua { position: absolute; right: -6mm; bottom: -7mm; width: 40mm; height: 40mm; opacity: .07; }
+.cartao-frente .dagua-logo { width: 100%; height: 100%; object-fit: contain; filter: grayscale(1); }
+.cartao-frente .dagua .selo-iniciais { font-size: 14mm; }
+.cartao-frente .onda { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+.cartao-frente .cab { position: absolute; left: 0; right: 0; top: 0; height: 12.5mm; display: flex; align-items: center;
+  gap: 2.2mm; padding: 0 3.4mm; color: #fff;
+  background: linear-gradient(100deg, var(--escuro) 0%, var(--medio) 100%); border-bottom: .55mm solid var(--acento); }
+.cartao-frente .cab-logo { width: 8.6mm; height: 8.6mm; object-fit: contain; flex: none; }
+.cartao-frente .cab-logo.selo-iniciais { font-size: 2.8mm; }
+.cartao-frente .cab-textos { display: flex; flex-direction: column; min-width: 0; flex: 1; line-height: 1.12; }
+.cartao-frente .cab-1 { font-size: 1.65mm; letter-spacing: .25mm; color: var(--acento); font-weight: 600; }
+.cartao-frente .cab-2 { font-family: 'Cinzel', serif; font-size: 2.85mm; font-weight: 700; letter-spacing: .12mm;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cartao-frente .etiqueta { flex: none; width: 19mm; height: 7.2mm; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 1.55mm; font-weight: 700;
+  letter-spacing: .22mm; line-height: 1.25; color: var(--escuro); background: var(--acento);
+  padding: 0 1.2mm; border-radius: .8mm; }
+
+.cartao-frente .foto { position: absolute; left: 4mm; top: 16mm; width: 21mm; height: 28mm; border-radius: 1.2mm;
+  overflow: hidden; background: #eef0f3; border: .5mm solid #fff; box-shadow: 0 0 0 .35mm var(--acento);
+  display: flex; align-items: center; justify-content: center; }
+.cartao-frente .foto img { width: 100%; height: 100%; object-fit: cover; }
+.cartao-frente .foto span { font-size: 1.8mm; color: #9aa1ad; text-align: center; letter-spacing: .2mm; font-weight: 600; }
+
+.cartao-frente .campos { position: absolute; left: 29mm; right: 4mm; top: 15.6mm; display: flex; flex-direction: column; gap: 2.1mm; }
+.cartao-frente .linha { display: flex; gap: 3mm; }
+.cartao-frente .linha .campo { flex: 1; min-width: 0; }
+.cartao-frente .campo { display: flex; flex-direction: column; border-bottom: .2mm solid rgba(0,0,0,.09); padding-bottom: .7mm; }
+.cartao-frente .rot { font-size: 1.5mm; font-weight: 600; letter-spacing: .25mm; text-transform: uppercase; color: var(--medio); opacity: .85; }
+.cartao-frente .val { font-size: 2.35mm; font-weight: 700; color: #151a22; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: .25mm; }
+.cartao-frente .campo-nome .val { font-family: 'Cinzel', serif; font-size: 3.05mm; letter-spacing: .05mm; white-space: normal; line-height: 1.12; }
+.cartao-frente .campo-nome .val.longo { font-size: 2.55mm; }
+.cartao-frente .campo-nome .val.muito-longo { font-size: 2.15mm; }
+.cartao-frente .val.registro { font-variant-numeric: tabular-nums; letter-spacing: .1mm; }
+.cartao-frente .val.destaque { color: var(--escuro); }
+
+/* verso */
+.cartao-verso { background: #fff; }
+.cartao-verso .verso-topo { position: absolute; left: 0; right: 0; top: 0; height: 7.6mm; display: flex; align-items: center;
+  justify-content: space-between; gap: 2mm; padding: 0 4mm; background: var(--escuro); color: #fff; border-bottom: .45mm solid var(--acento); }
+.cartao-verso .verso-topo strong { font-size: 1.6mm; letter-spacing: .35mm; text-transform: uppercase; color: var(--acento); font-weight: 700; }
+.cartao-verso .verso-topo span { font-family: 'Cinzel', serif; font-size: 2.3mm; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.cartao-verso .verso-meio { position: absolute; left: 4mm; right: 4mm; top: 10mm; display: flex; gap: 3mm; }
+.cartao-verso .dados { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 1.5mm 3mm; align-content: start; }
+.cartao-verso .dado { display: flex; flex-direction: column; border-bottom: .2mm solid rgba(0,0,0,.09); padding-bottom: .5mm; min-width: 0; }
+.cartao-verso .rot { font-size: 1.4mm; font-weight: 600; letter-spacing: .22mm; text-transform: uppercase; color: var(--medio); }
+.cartao-verso .val { font-size: 2.15mm; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: .2mm; }
+.cartao-verso .qr-caixa { flex: none; width: 17mm; display: flex; flex-direction: column; align-items: center; gap: .6mm; }
+.cartao-verso .qr { width: 16mm; height: 16mm; padding: .6mm; background: #fff; border: .3mm solid var(--acento); border-radius: .8mm; }
+.cartao-verso .qr svg { display: block; width: 100%; height: 100%; }
+.cartao-verso .qr-caixa span { font-size: 1.35mm; color: #5b6270; font-weight: 600; white-space: nowrap; letter-spacing: .05mm; }
+
+.ass-cartao { position: absolute; left: 4mm; right: 23mm; top: 30.2mm; display: flex; gap: 3mm; }
+.ass-cartao .ass { flex: 1; display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.ass-cartao .ass-img { height: 5.6mm; width: 100%; display: flex; align-items: flex-end; justify-content: center;
+  border-bottom: .2mm solid #424955; }
+.ass-cartao .ass-img img { max-height: 6.4mm; max-width: 100%; object-fit: contain; margin-bottom: -.8mm; }
+.ass-cartao strong { font-size: 1.5mm; margin-top: .45mm; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.ass-cartao span { font-size: 1.3mm; color: #5b6270; white-space: nowrap; }
+
+.cartao-verso .verso-rodape { position: absolute; left: 0; right: 0; bottom: 0; height: 10.4mm; display: flex; align-items: center;
+  gap: 2.2mm; padding: 0 4mm; background: linear-gradient(100deg, var(--escuro), var(--medio)); color: #fff; border-top: .45mm solid var(--acento); }
+.cartao-verso .rodape-logo { width: 6.4mm; height: 6.4mm; object-fit: contain; flex: none; }
+.cartao-verso .rodape-logo.selo-iniciais { font-size: 2mm; }
+.cartao-verso .verso-rodape > div { flex: 1; min-width: 0; line-height: 1.25; }
+.cartao-verso .frase { font-family: 'Cinzel', serif; font-size: 1.75mm; color: var(--acento); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cartao-verso .contato { font-size: 1.5mm; opacity: .9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cartao-verso .aviso-uso { flex: none; max-width: 15mm; font-size: 1.2mm; opacity: .7; text-align: right; line-height: 1.25; }
+
+/* A4 para recortar */
+.pagina-a4-cartao { padding: 18mm 0 0; }
+.par-recorte { display: flex; justify-content: center; }
+.par-recorte .celula { padding: 3mm; outline: .25mm dashed #8a909b; outline-offset: -.15mm; }
+.par-recorte .cartao { border-radius: 0; }
+.pagina-a4-cartao .instrucao { text-align: center; font-size: 3mm; color: #6b7280; margin-top: 6mm; }
+
+/* ============================================================ CERTIFICADO (A4 deitado) */
+
+.certificado { background: radial-gradient(ellipse at center, #ffffff 0%, #ffffff 45%, var(--claro) 100%); }
+.certificado .fundo-cert { position: absolute; left: 50%; top: 52%; width: 120mm; height: 120mm; transform: translate(-50%, -50%);
+  opacity: .045; display: flex; align-items: center; justify-content: center; }
+.certificado .cert-dagua { width: 100%; height: 100%; object-fit: contain; filter: grayscale(1); }
+.certificado .fundo-cert .selo-iniciais { font-size: 40mm; }
+
+.certificado .borda-externa { position: absolute; inset: 7mm; border: 1.6mm solid var(--escuro); }
+.certificado .borda-interna { position: absolute; inset: 10.6mm; border: .45mm solid var(--acento); }
+.moldura-ornamentada .borda-externa { border-width: .8mm; border-color: var(--acento); }
+.moldura-ornamentada .borda-interna { inset: 9.5mm; border-width: .3mm; }
+.certificado .canto { position: absolute; width: 30mm; height: 30mm; }
+.certificado .canto-tl { left: 5mm; top: 5mm; }
+.certificado .canto-tr { right: 5mm; top: 5mm; transform: scaleX(-1); }
+.certificado .canto-bl { left: 5mm; bottom: 5mm; transform: scaleY(-1); }
+.certificado .canto-br { right: 5mm; bottom: 5mm; transform: scale(-1, -1); }
+
+.moldura-moderna .borda-externa { inset: 0; border: none; }
+.moldura-moderna .borda-interna { inset: 8mm 8mm 8mm 56mm; border-width: .35mm; }
+.certificado .faixa-lateral { position: absolute; left: 0; top: 0; bottom: 0; width: 46mm; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 6mm; color: var(--acento);
+  background: linear-gradient(180deg, var(--escuro) 0%, var(--medio) 100%); border-right: 1.6mm solid var(--acento); }
+.certificado .faixa-logo { width: 26mm; height: 26mm; object-fit: contain; }
+.certificado .faixa-logo.selo-iniciais { font-size: 8mm; }
+.certificado .faixa-lateral span { font-family: 'Cinzel', serif; font-size: 5mm; font-weight: 700; letter-spacing: 1.6mm; }
+
+.certificado .cert-conteudo { position: absolute; left: 24mm; right: 24mm; top: 17mm; bottom: 22mm; display: flex;
+  flex-direction: column; align-items: center; text-align: center; }
+.moldura-moderna .cert-conteudo { left: 66mm; right: 18mm; top: 20mm; }
+.certificado .cert-logo { width: 22mm; height: 22mm; object-fit: contain; margin-bottom: 3mm; }
+.certificado .cert-logo.selo-iniciais { font-size: 7mm; }
+.certificado .cert-org { font-size: 3.2mm; font-weight: 600; letter-spacing: 1mm; color: var(--medio); }
+.certificado .cert-titulo { font-family: 'Cinzel', serif; font-weight: 700; font-size: 17mm; letter-spacing: 3mm; line-height: 1;
+  color: var(--escuro); margin-top: 4mm; padding-left: 3mm; }
+.certificado .cert-subtitulo { font-family: 'Cinzel', serif; font-size: 6mm; letter-spacing: 1mm; color: var(--acento); margin-top: 2mm; font-weight: 600; }
+.certificado .ornamento { display: flex; align-items: center; gap: 2.5mm; margin: 4mm 0 3.5mm; }
+.certificado .ornamento i { display: block; width: 28mm; height: .35mm; background: var(--acento); }
+.certificado .ornamento b { display: block; width: 2.6mm; height: 2.6mm; background: var(--acento); transform: rotate(45deg); }
+.certificado .cert-abertura { font-size: 4.2mm; color: #4a5160; font-style: italic; }
+.certificado .cert-nome { color: var(--escuro); margin: 1mm 0 2mm; line-height: 1.15; max-width: 100%; }
+.certificado .nome-cursiva { font-family: 'Great Vibes', cursive; font-size: 17mm; }
+.certificado .nome-cursiva.longo { font-size: 13mm; }
+.certificado .nome-classica { font-family: 'Cinzel', serif; font-weight: 700; font-size: 10mm; letter-spacing: .8mm; margin: 3mm 0 4mm; }
+.certificado .nome-classica.longo { font-size: 7.5mm; }
+.certificado .cert-texto { font-size: 4.6mm; line-height: 1.6; color: #2c323d; max-width: 200mm; }
+.moldura-moderna .cert-texto { max-width: 190mm; }
+.certificado .cert-texto b { color: #151a22; }
+.certificado .cert-carga { font-size: 3.6mm; color: #4a5160; margin-top: 2mm; }
+.certificado .cert-local { font-size: 3.8mm; color: #4a5160; margin-top: 3.5mm; }
+
+.ass-cert { display: flex; justify-content: center; gap: 22mm; margin-top: auto; width: 100%; }
+.ass-cert .ass { width: 70mm; display: flex; flex-direction: column; align-items: center; }
+.ass-cert .ass-img { height: 15mm; width: 100%; display: flex; align-items: flex-end; justify-content: center; border-bottom: .3mm solid #3a404b; }
+.ass-cert .ass-img img { max-height: 17mm; max-width: 60mm; object-fit: contain; margin-bottom: -2mm; }
+.ass-cert strong { font-size: 3.6mm; margin-top: 1.5mm; }
+.ass-cert span { font-size: 3mm; color: #5b6270; }
+
+.certificado .cert-rodape { position: absolute; left: 16mm; right: 16mm; bottom: 14mm; display: flex; align-items: flex-end;
+  justify-content: space-between; font-size: 2.9mm; color: #5b6270; pointer-events: none; }
+.moldura-moderna .cert-rodape { left: 62mm; bottom: 12mm; right: 13mm; }
+.certificado .cert-rodape b { color: var(--escuro); letter-spacing: .2mm; }
+.certificado .cert-qr { width: 17mm; height: 17mm; padding: .7mm; background: #fff; border: .3mm solid var(--acento); }
+.certificado .cert-qr svg { display: block; width: 100%; height: 100%; }

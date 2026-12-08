@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Gerador de Documentos</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='6' width='26' height='20' rx='3' fill='%231d2a44'/%3E%3Crect x='7' y='11' width='7' height='9' rx='1' fill='%23d4ae5c'/%3E%3Crect x='17' y='12' width='9' height='2' fill='%23fff'/%3E%3Crect x='17' y='17' width='6' height='2' fill='%23fff'/%3E%3C/svg%3E">
+<script src="assets/fonts/fontes.js"></script>
+<link rel="stylesheet" href="assets/css/app.css">
+<link rel="stylesheet" href="assets/css/documentos.css">
+<style id="estilo-pagina"></style>
+</head>
+<body>
+
+<aside class="lateral">
+  <div class="marca">
+    <span class="marca-icone" aria-hidden="true"></span>
+    <div><strong>Gerador</strong><span>de Documentos</span></div>
+  </div>
+  <nav class="menu" aria-label="Seções">
+    <button type="button" data-aba="carteirinha" class="ativo">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><rect x="5.5" y="8.5" width="5" height="6.5" rx=".8"/><path d="M13 10h6M13 13h4"/></svg>
+      Carteirinha
+    </button>
+    <button type="button" data-aba="certificado">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="13" rx="1.5"/><path d="M6 8h12M8 11h8"/><circle cx="12" cy="18" r="2.5"/><path d="M10.5 20 10 22.5l2-1 2 1-.5-2.5"/></svg>
+      Certificado
+    </button>
+    <button type="button" data-aba="organizacao">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V9l8-5 8 5v11"/><path d="M9 20v-6h6v6M3 20h18"/></svg>
+      Organização
+    </button>
+    <button type="button" data-aba="historico">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
+      Histórico
+    </button>
+  </nav>
+  <div class="lateral-rodape">
+    <p><b>Tudo fica neste navegador.</b> Nada é enviado para a internet.</p>
+    <div class="lateral-botoes">
+      <button type="button" class="link" id="exportar">Salvar backup</button>
+      <label class="link">Restaurar<input type="file" id="importar" accept="application/json" hidden></label>
+    </div>
+  </div>
+</aside>
+
+<main class="principal">
+
+  <!-- CARTEIRINHA -->
+  <section class="aba" id="aba-carteirinha">
+    <header class="aba-topo">
+      <div>
+        <h1>Carteirinha</h1>
+        <p>Cartão no tamanho de documento (85,6 × 54 mm), frente e verso, com foto e QR Code.</p>
+      </div>
+    </header>
+    <div class="estudio">
+      <form class="formulario" id="form-carteirinha" autocomplete="off">
+        <fieldset>
+          <legend>Pessoa</legend>
+          <div class="foto-campo">
+            <label class="foto-escolher" id="foto-escolher">
+              <img id="foto-mini" alt="" hidden>
+              <span id="foto-texto">Foto<br>3 × 4</span>
+              <input type="file" id="foto" accept="image/*" hidden>
+            </label>
+            <div class="foto-acoes">
+              <label class="campo"><span>Nome completo</span><input name="nome" required placeholder="Maria da Silva Santos"></label>
+              <button type="button" class="link" id="foto-remover" hidden>Remover foto</button>
+            </div>
+          </div>
+          <div class="dupla">
+            <label class="campo"><span>Cargo / categoria</span><input name="cargo" placeholder="Membro"></label>
+            <label class="campo"><span>Função <small>(opcional)</small></span><input name="funcao" placeholder="Professora"></label>
+          </div>
+          <div class="dupla">
+            <label class="campo"><span>Nascimento</span><input name="nascimento" type="date"></label>
+            <label class="campo"><span>Documento <small>(RG, CPF…)</small></span><input name="documento" placeholder="12.345.678-9"></label>
+          </div>
+          <label class="campo"><span>Membro / associado desde</span><input name="desde" type="date"></label>
+        </fieldset>
+        <fieldset>
+          <legend>Emissão</legend>
+          <label class="campo"><span>Título do cartão</span><input name="titulo" placeholder="Carteira de Membro"></label>
+          <label class="campo"><span>Registro nº</span><span class="com-botao"><input name="registro"><button type="button" class="mini" data-novo-registro="carteirinha" title="Usar o próximo número da sequência">Próximo nº</button></span></label>
+          <div class="dupla">
+            <label class="campo"><span>Emissão</span><input name="emissao" type="date"></label>
+            <label class="campo"><span>Válida até</span><input name="validade" type="date"></label>
+          </div>
+        </fieldset>
+        <div class="acoes-form">
+          <button type="button" class="secundario" data-limpar="carteirinha">Nova carteirinha</button>
+        </div>
+      </form>
+
+      <div class="palco">
+        <div class="palco-barra">
+          <div class="segmentado" role="radiogroup" aria-label="Formato do PDF">
+            <label><input type="radio" name="formato-cartao" value="cartao" checked><span>Cartão PVC</span></label>
+            <label><input type="radio" name="formato-cartao" value="a4"><span>A4 para recortar</span></label>
+          </div>
+          <span class="espaco"></span>
+          <button type="button" class="secundario" data-imprimir="carteirinha">Imprimir</button>
+          <button type="button" class="primario" data-pdf="carteirinha">Baixar PDF</button>
+        </div>
+        <div class="vitrine" id="vitrine-carteirinha"></div>
+        <p class="palco-dica" id="dica-carteirinha"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CERTIFICADO -->
+  <section class="aba" id="aba-certificado" hidden>
+    <header class="aba-topo">
+      <div>
+        <h1>Certificado</h1>
+        <p>Certificado genérico em A4 deitado: nome, texto, data e registro. Vários nomes geram um PDF com uma página para cada.</p>
+      </div>
+    </header>
+    <div class="estudio">
+      <form class="formulario" id="form-certificado" autocomplete="off">
+        <fieldset>
+          <legend>Conteúdo</legend>
+          <div class="dupla">
+            <label class="campo"><span>Título</span><input name="titulo" placeholder="Certificado"></label>
+            <label class="campo"><span>Subtítulo</span><input name="subtitulo" placeholder="de Participação"></label>
+          </div>
+          <label class="campo"><span>Frase antes do nome</span><input name="abertura" placeholder="Certificamos que"></label>
+          <label class="campo"><span>Nome <small>(um por linha para emitir vários)</small></span><textarea name="nomes" rows="3" placeholder="Maria da Silva Santos"></textarea></label>
+          <label class="campo"><span>Texto</span><textarea name="texto" rows="4"></textarea>
+            <small class="ajuda">Encaixe dados no texto com <code>{nome}</code> <code>{data}</code> <code>{registro}</code> <code>{organizacao}</code> <code>{carga}</code>.</small></label>
+          <div class="dupla">
+            <label class="campo"><span>Cidade</span><input name="cidade" placeholder="Curitiba/PR"></label>
+            <label class="campo"><span>Data</span><input name="data" type="date"></label>
+          </div>
+          <label class="campo"><span>Registro nº <small>(do primeiro; os seguintes somam 1)</small></span><span class="com-botao"><input name="registro"><button type="button" class="mini" data-novo-registro="certificado" title="Usar o próximo número da sequência">Próximo nº</button></span></label>
+          <label class="campo"><span>Carga horária <small>(opcional)</small></span><input name="carga" placeholder="20 horas"></label>
+        </fieldset>
+        <fieldset>
+          <legend>Aparência</legend>
+          <div class="dupla">
+            <label class="campo"><span>Estilo da moldura</span>
+              <select name="moldura">
+                <option value="classica">Clássica (linhas duplas)</option>
+                <option value="ornamentada">Ornamentada (cantos)</option>
+                <option value="moderna">Moderna (faixa lateral)</option>
+              </select>
+            </label>
+            <label class="campo"><span>Letra do nome</span>
+              <select name="letra">
+                <option value="cursiva">Cursiva</option>
+                <option value="classica">Maiúsculas clássicas</option>
+              </select>
+            </label>
+          </div>
+          <label class="opcao"><input type="checkbox" name="qr" checked> Mostrar QR Code com os dados do certificado</label>
+        </fieldset>
+        <div class="acoes-form">
+          <button type="button" class="secundario" data-limpar="certificado">Novo certificado</button>
+        </div>
+      </form>
+
+      <div class="palco">
+        <div class="palco-barra">
+          <span class="contador" id="contador-certificado"></span>
+          <span class="espaco"></span>
+          <button type="button" class="secundario" data-imprimir="certificado">Imprimir</button>
+          <button type="button" class="primario" data-pdf="certificado">Baixar PDF</button>
+        </div>
+        <div class="vitrine" id="vitrine-certificado"></div>
+        <p class="palco-dica">Na impressão: papel A4 deitado, margens <b>Nenhuma</b>, escala <b>100%</b> e <b>Gráficos de fundo</b> marcado.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ORGANIZAÇÃO -->
+  <section class="aba" id="aba-organizacao" hidden>
+    <header class="aba-topo">
+      <div>
+        <h1>Organização</h1>
+        <p>Nome, logo, cores e assinaturas que aparecem em todos os documentos.</p>
+      </div>
+    </header>
+    <form class="formulario largo" id="form-organizacao" autocomplete="off">
+      <fieldset>
+        <legend>Identidade</legend>
+        <div class="logo-campo">
+          <label class="logo-escolher">
+            <img id="logo-mini" alt="" hidden>
+            <span id="logo-texto">Enviar logo</span>
+            <input type="file" id="logo" accept="image/*" hidden>
+          </label>
+          <div class="cresce">
+            <label class="campo"><span>Nome da organização</span><input name="nome" placeholder="Instituto Exemplo"></label>
+            <div class="dupla">
+              <label class="campo"><span>Linha de cima <small>(opcional)</small></span><input name="sobrenome" placeholder="Associação Cultural"></label>
+              <label class="campo"><span>Sigla</span><input name="sigla" maxlength="8" placeholder="IEX"></label>
+            </div>
+            <button type="button" class="link" id="logo-remover" hidden>Remover logo</button>
+          </div>
+        </div>
+        <div class="dupla">
+          <label class="campo"><span>Contato no verso do cartão</span><input name="contato" placeholder="(41) 99999-0000 · contato@exemplo.org"></label>
+          <label class="campo"><span>Frase no verso <small>(opcional)</small></span><input name="frase" placeholder="Unidos pelo mesmo propósito."></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Cores</legend>
+        <div class="temas" id="temas"></div>
+      </fieldset>
+      <fieldset>
+        <legend>Assinaturas</legend>
+        <p class="ajuda">Até duas. A imagem da assinatura é opcional (PNG com fundo transparente fica melhor).</p>
+        <div class="assinaturas-form" id="assinaturas-form"></div>
+      </fieldset>
+      <fieldset>
+        <legend>Numeração do registro</legend>
+        <div class="tripla">
+          <label class="campo"><span>Prefixo</span><input name="prefixo" placeholder="IEX"></label>
+          <label class="campo"><span>Próxima carteirinha</span><input name="seqCarteirinha" type="number" min="1"></label>
+          <label class="campo"><span>Próximo certificado</span><input name="seqCertificado" type="number" min="1"></label>
+        </div>
+        <p class="ajuda">Formato: <code id="exemplo-registro"></code>. Avança sozinho a cada PDF baixado ou impresso.</p>
+      </fieldset>
+    </form>
+  </section>
+
+  <!-- HISTÓRICO -->
+  <section class="aba" id="aba-historico" hidden>
+    <header class="aba-topo">
+      <div>
+        <h1>Histórico</h1>
+        <p>Documentos baixados ou impressos neste navegador.</p>
+      </div>
+      <button type="button" class="secundario" id="limpar-historico">Apagar histórico</button>
+    </header>
+    <div class="tabela-caixa">
+      <table class="tabela">
+        <thead><tr><th>Tipo</th><th>Nome</th><th>Registro</th><th>Data</th><th>Gerado em</th></tr></thead>
+        <tbody id="historico"></tbody>
+      </table>
+      <p class="vazio" id="historico-vazio">Nenhum documento gerado ainda.</p>
+    </div>
+  </section>
+</main>
+
+<!-- Páginas em tamanho real, usadas para imprimir e gerar o PDF -->
+<div id="impressao" aria-hidden="true"></div>
+
+<div class="gerando" id="gerando" hidden><div><strong>Gerando PDF…</strong><span id="gerando-texto"></span></div></div>
+<div class="aviso" id="aviso" role="status" hidden></div>
+
+<script src="assets/vendor/qrcode.min.js"></script>
+<script src="assets/vendor/html-to-image.min.js"></script>
+<script src="assets/vendor/jspdf.umd.min.js"></script>
+<script src="assets/js/documentos.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

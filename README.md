@@ -1,0 +1,46 @@
+# Gerador de Documentos
+
+Modelo pronto para gerar **carteirinhas** e **certificados** em PDF, direto no navegador.
+Não tem servidor, banco de dados nem login: tudo roda e fica salvo no próprio navegador de quem usa.
+
+**Abrir online:** https://mecanomaniac.github.io/gerador-documentos/
+
+## O que faz
+
+- **Carteirinha** no tamanho de documento (85,6 × 54 mm), frente e verso, com foto, cargo, registro,
+  validade, assinaturas e QR Code com os dados da pessoa.
+  PDF para cartão PVC/gráfica (2 páginas) ou A4 para recortar.
+- **Certificado genérico** em A4 deitado: título, nome, texto, cidade, data, registro, carga horária,
+  assinaturas e QR Code. Três molduras (clássica, ornamentada, moderna) e duas letras para o nome.
+  Vários nomes (um por linha) geram um PDF com uma página para cada, com registros em sequência.
+- **Organização**: nome, logo, 5 combinações de cores ou cores próprias, até 2 assinaturas (com imagem)
+  e a numeração automática do registro (`PREFIXO-ANO-0001`).
+- **Histórico** do que foi baixado ou impresso, e **backup** em arquivo `.json` para levar para outro computador.
+
+## Privacidade
+
+Nada é enviado para a internet. Fotos, logos e dados ficam no `localStorage` do navegador.
+Quem abrir o link do GitHub começa com o modelo em branco; cada pessoa tem os próprios dados.
+Para trocar de computador, use **Salvar backup** e **Restaurar**.
+
+## Usar sem internet
+
+Baixe o projeto (botão **Code → Download ZIP** no GitHub), descompacte e dê dois cliques em `index.html`
+(ou em `abrir.bat` no Windows). Funciona offline: as fontes e as bibliotecas estão dentro do projeto.
+
+## Adaptar o modelo
+
+| Arquivo | O que tem |
+|---|---|
+| `index.html` | telas e formulários |
+| `assets/js/documentos.js` | desenho da carteirinha e do certificado (HTML em milímetros) e os temas de cores |
+| `assets/css/documentos.css` | estilo dos documentos |
+| `assets/js/app.js` | dados salvos, prévia, PDF, impressão, histórico e backup |
+| `assets/css/app.css` | estilo das telas |
+| `ferramentas/gerar_fontes.py` | embute as fontes em `assets/fonts/fontes.js` (rode se trocar uma fonte) |
+
+## Créditos
+
+- [jsPDF](https://github.com/parallax/jsPDF) (MIT), [html-to-image](https://github.com/bubkoo/html-to-image) (MIT),
+  [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) (MIT).
+- Fontes Cinzel, Inter e Great Vibes (SIL Open Font License).
