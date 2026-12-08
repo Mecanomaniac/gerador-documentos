@@ -5,6 +5,9 @@ Não tem servidor, banco de dados nem login: tudo roda e fica salvo no próprio 
 
 **Abrir online:** https://mecanomaniac.github.io/gerador-documentos/
 
+> **Projeto público e de uso livre.** Qualquer pessoa, igreja, escola, empresa ou associação pode usar,
+> copiar, modificar e distribuir, inclusive para fins comerciais, sem pagar nada. Licença [MIT](LICENSE).
+
 ## O que faz
 
 - **Carteirinha** no tamanho de documento (85,6 × 54 mm), frente e verso, com foto, cargo, registro,
@@ -48,7 +51,13 @@ Baixe o projeto (botão **Code → Download ZIP** no GitHub), descompacte e dê 
 | `assets/css/app.css` | estilo das telas |
 | `ferramentas/gerar_fontes.py` | embute as fontes em `assets/fonts/fontes.js` (rode se trocar uma fonte) |
 
-## Créditos
+## Créditos e licença
+
+**Uso livre.** Este projeto é público e distribuído sob a [licença MIT](LICENSE): pode ser usado, copiado,
+modificado e redistribuído por qualquer pessoa, de graça, para qualquer finalidade. O único pedido da licença
+é manter o aviso de copyright no código. É oferecido como está, sem garantia.
+
+Criado por [Mecanomaniac](https://github.com/Mecanomaniac). Usa:
 
 - [jsPDF](https://github.com/parallax/jsPDF) (MIT), [html-to-image](https://github.com/bubkoo/html-to-image) (MIT),
   [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) (MIT).
