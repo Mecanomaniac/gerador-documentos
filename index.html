@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Gerador de Documentos</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='6' width='26' height='20' rx='3' fill='%231d2a44'/%3E%3Crect x='7' y='11' width='7' height='9' rx='1' fill='%23d4ae5c'/%3E%3Crect x='17' y='12' width='9' height='2' fill='%23fff'/%3E%3Crect x='17' y='17' width='6' height='2' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='6' width='26' height='20' rx='3' fill='%23143a2b'/%3E%3Crect x='7' y='11' width='7' height='9' rx='1' fill='%23d4ae5c'/%3E%3Crect x='17' y='12' width='9' height='2' fill='%23fff'/%3E%3Crect x='17' y='17' width='6' height='2' fill='%23fff'/%3E%3C/svg%3E">
 <script src="assets/fonts/fontes.js"></script>
 <link rel="stylesheet" href="assets/css/app.css">
 <link rel="stylesheet" href="assets/css/documentos.css">
@@ -27,6 +27,10 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="13" rx="1.5"/><path d="M6 8h12M8 11h8"/><circle cx="12" cy="18" r="2.5"/><path d="M10.5 20 10 22.5l2-1 2 1-.5-2.5"/></svg>
       Certificado
     </button>
+    <button type="button" data-aba="passe">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a3 3 0 0 0 0 6v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a3 3 0 0 0 0-6z"/><path d="M15 5v14" stroke-dasharray="2 2"/></svg>
+      Passe diário
+    </button>
     <button type="button" data-aba="organizacao">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V9l8-5 8 5v11"/><path d="M9 20v-6h6v6M3 20h18"/></svg>
       Organização
@@ -38,6 +42,7 @@
   </nav>
   <div class="lateral-rodape">
     <p><b>Tudo fica neste navegador.</b> Nada é enviado para a internet.</p>
+    <button type="button" class="link" id="restaurar-exemplo">Recomeçar com o exemplo</button>
     <div class="lateral-botoes">
       <button type="button" class="link" id="exportar">Salvar backup</button>
       <label class="link">Restaurar<input type="file" id="importar" accept="application/json" hidden></label>
@@ -62,7 +67,7 @@
           <div class="foto-campo">
             <label class="foto-escolher" id="foto-escolher">
               <img id="foto-mini" alt="" hidden>
-              <span id="foto-texto">Foto<br>3 × 4</span>
+              <span id="foto-texto">Enviar foto</span>
               <input type="file" id="foto" accept="image/*" hidden>
             </label>
             <div class="foto-acoes">
@@ -90,6 +95,7 @@
           </div>
         </fieldset>
         <div class="acoes-form">
+          <button type="button" class="secundario" data-exemplo="carteirinha">Ver exemplo preenchido</button>
           <button type="button" class="secundario" data-limpar="carteirinha">Nova carteirinha</button>
         </div>
       </form>
@@ -101,8 +107,7 @@
             <label><input type="radio" name="formato-cartao" value="a4"><span>A4 para recortar</span></label>
           </div>
           <span class="espaco"></span>
-          <button type="button" class="secundario" data-imprimir="carteirinha">Imprimir</button>
-          <button type="button" class="primario" data-pdf="carteirinha">Baixar PDF</button>
+          <span class="botoes-saida"><button type="button" class="botao-imprimir" data-imprimir="carteirinha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V3h10v5M7 17H4v-7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v7h-3"/><path d="M7 14h10v7H7z"/></svg>Imprimir</button><button type="button" class="botao-pdf" data-pdf="carteirinha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></svg>Baixar PDF</button></span>
         </div>
         <div class="vitrine" id="vitrine-carteirinha"></div>
         <p class="palco-dica" id="dica-carteirinha"></p>
@@ -157,6 +162,7 @@
           <label class="opcao"><input type="checkbox" name="qr" checked> Mostrar QR Code com os dados do certificado</label>
         </fieldset>
         <div class="acoes-form">
+          <button type="button" class="secundario" data-exemplo="certificado">Ver exemplo preenchido</button>
           <button type="button" class="secundario" data-limpar="certificado">Novo certificado</button>
         </div>
       </form>
@@ -165,11 +171,59 @@
         <div class="palco-barra">
           <span class="contador" id="contador-certificado"></span>
           <span class="espaco"></span>
-          <button type="button" class="secundario" data-imprimir="certificado">Imprimir</button>
-          <button type="button" class="primario" data-pdf="certificado">Baixar PDF</button>
+          <span class="botoes-saida"><button type="button" class="botao-imprimir" data-imprimir="certificado"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V3h10v5M7 17H4v-7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v7h-3"/><path d="M7 14h10v7H7z"/></svg>Imprimir</button><button type="button" class="botao-pdf" data-pdf="certificado"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></svg>Baixar PDF</button></span>
         </div>
         <div class="vitrine" id="vitrine-certificado"></div>
         <p class="palco-dica">Na impressão: papel A4 deitado, margens <b>Nenhuma</b>, escala <b>100%</b> e <b>Gráficos de fundo</b> marcado.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PASSE DIÁRIO -->
+  <section class="aba" id="aba-passe" hidden>
+    <header class="aba-topo">
+      <div>
+        <h1>Passe diário</h1>
+        <p>Ingresso de um dia, com a data em destaque e um QR Code que diz para qual dia ele vale. Vários nomes geram um passe para cada.</p>
+      </div>
+    </header>
+    <div class="estudio">
+      <form class="formulario" id="form-passe" autocomplete="off">
+        <fieldset>
+          <legend>Evento</legend>
+          <label class="campo"><span>Título do passe</span><input name="titulo" placeholder="Passe Diário"></label>
+          <label class="campo"><span>Evento</span><input name="evento" placeholder="Encontro Anual 2026"></label>
+          <label class="campo"><span>Local <small>(opcional)</small></span><input name="local" placeholder="Auditório Central · Curitiba/PR"></label>
+          <div class="dupla">
+            <label class="campo"><span>Dia</span><input name="data" type="date"></label>
+            <label class="campo"><span>Horário <small>(opcional)</small></span><input name="horario" placeholder="08:00 às 18:00"></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Pessoas</legend>
+          <label class="campo"><span>Nome <small>(um por linha para emitir vários)</small></span><textarea name="nomes" rows="3" placeholder="Maria da Silva Santos"></textarea></label>
+          <label class="campo"><span>Tipo de acesso</span><input name="tipo" placeholder="Visitante" list="tipos-acesso"></label>
+          <datalist id="tipos-acesso"><option value="Visitante"><option value="Participante"><option value="Convidado"><option value="Equipe"><option value="Imprensa"><option value="Expositor"></datalist>
+          <label class="campo"><span>Nº do passe <small>(do primeiro; os seguintes somam 1)</small></span><span class="com-botao"><input name="registro"><button type="button" class="mini" data-novo-registro="passe" title="Usar o próximo número do dia">Próximo nº</button></span></label>
+        </fieldset>
+        <div class="acoes-form">
+          <button type="button" class="secundario" data-exemplo="passe">Ver exemplo preenchido</button>
+          <button type="button" class="secundario" data-limpar="passe">Novo passe</button>
+        </div>
+      </form>
+
+      <div class="palco">
+        <div class="palco-barra">
+          <div class="segmentado" role="radiogroup" aria-label="Formato do PDF">
+            <label><input type="radio" name="formato-passe" value="ingresso" checked><span>Ingresso</span></label>
+            <label><input type="radio" name="formato-passe" value="a4"><span>A4 (4 por folha)</span></label>
+          </div>
+          <span class="contador" id="contador-passe"></span>
+          <span class="espaco"></span>
+          <span class="botoes-saida"><button type="button" class="botao-imprimir" data-imprimir="passe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V3h10v5M7 17H4v-7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v7h-3"/><path d="M7 14h10v7H7z"/></svg>Imprimir</button><button type="button" class="botao-pdf" data-pdf="passe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></svg>Baixar PDF</button></span>
+        </div>
+        <div class="vitrine" id="vitrine-passe"></div>
+        <p class="palco-dica" id="dica-passe"></p>
       </div>
     </div>
   </section>

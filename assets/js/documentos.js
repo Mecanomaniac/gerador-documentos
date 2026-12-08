@@ -7,6 +7,7 @@
   var A4 = { l: 210, a: 297 };
 
   var TEMAS = {
+    floresta:  { nome: 'Verde floresta',   escuro: '#14332a', medio: '#21503f', acento: '#c9a14f', claro: '#f4f7f1' },
     marinho:   { nome: 'Marinho e ouro',   escuro: '#1d2a44', medio: '#33476f', acento: '#c9a14f', claro: '#fbf8f1' },
     esmeralda: { nome: 'Esmeralda e ouro', escuro: '#133f34', medio: '#24604f', acento: '#c9a14f', claro: '#f7f6ef' },
     vinho:     { nome: 'Vinho e ouro',     escuro: '#4b1824', medio: '#712a3a', acento: '#d4a95c', claro: '#fbf6f2' },
@@ -14,6 +15,17 @@
     grafite:   { nome: 'Grafite e prata',  escuro: '#23272f', medio: '#3d4450', acento: '#aeb9c7', claro: '#f6f7f9' }
   };
 
+  // Silhueta genérica (cabeça e ombros) para quem ainda não tem foto. Desenho próprio, livre para usar.
+  var SILHUETA = 'data:image/svg+xml,' + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 160">'
+    + '<defs><linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9ece9"/><stop offset="1" stop-color="#d5dad5"/></linearGradient></defs>'
+    + '<rect width="120" height="160" fill="url(#f)"/>'
+    + '<ellipse cx="60" cy="64" rx="25" ry="29" fill="#a9b2ab"/>'
+    + '<path d="M50 88h20v14H50z" fill="#a9b2ab"/>'
+    + '<path d="M6 160c0-30 18-52 54-56 36 4 54 26 54 56z" fill="#a9b2ab"/></svg>');
+
+  var DIAS = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
+  var MESES_CURTOS = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'];
   var MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho',
     'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
   var MINUSCULAS = ['de', 'da', 'do', 'das', 'dos', 'e'];
@@ -56,7 +68,7 @@
       var e = org.corEscura || '#1d2a44', a = org.corAcento || '#c9a14f';
       return { escuro: e, medio: misturar(e, '#ffffff', 0.18), acento: a, claro: misturar(a, '#ffffff', 0.93) };
     }
-    return TEMAS[org.tema] || TEMAS.marinho;
+    return TEMAS[org.tema] || TEMAS.floresta;
   }
   function varsTema(org) {
     var t = tema(org);
@@ -115,7 +127,7 @@
       + '<header class="cab">' + logo(org, 'cab-logo')
       + '<div class="cab-textos">' + linhaCima + '<strong class="cab-2">' + esc(maiusc(org.nome) || 'NOME DA ORGANIZAÇÃO') + '</strong></div>'
       + '<span class="etiqueta">' + esc(maiusc(c.titulo || 'Carteira de Membro')) + '</span></header>'
-      + '<div class="foto">' + (c.foto ? '<img src="' + c.foto + '" alt="">' : '<span>FOTO<br>3 × 4</span>') + '</div>'
+      + '<div class="foto">' + '<img src="' + (c.foto || SILHUETA) + '" alt="">' + '</div>'
       + '<div class="campos">'
       + '<div class="campo campo-nome"><span class="rot">Nome</span><span class="val ' + classeNome + '">' + esc(nome) + '</span></div>'
       + '<div class="linha">'
@@ -250,9 +262,74 @@
     });
   }
 
+  // ---------------------------------------------------------------- passe diário
+
+  var PASSE = { l: 150, a: 58 };
+
+  function textoQrPasse(p, org, nome, registro) {
+    return ['PASSE DIÁRIO', org.nome, p.evento, 'Nome: ' + (nome || ''), p.tipo ? 'Acesso: ' + p.tipo : '',
+      'Nº ' + registro, 'VÁLIDO SOMENTE EM ' + dataBr(p.data), p.horario ? 'Horário: ' + p.horario : '']
+      .filter(Boolean).join('\n');
+  }
+
+  function passe(p, org, nome, registro) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(p.data || '');
+    var dia = m ? m[3] : '--', mes = m ? MESES_CURTOS[Number(m[2]) - 1] : '---', ano = m ? m[1] : '----';
+    var semana = m ? DIAS[new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])).getDay()] : '';
+    var nomeFmt = nomeProprio(nome) || 'Nome da Pessoa';
+    return '<div class="passe">'
+      + '<div class="passe-corpo">'
+      + '<header class="passe-cab">' + logo(org, 'passe-logo')
+      + '<div class="passe-org"><span>' + esc(maiusc(org.sobrenome || '')) + '</span><strong>' + esc(maiusc(org.nome) || 'NOME DA ORGANIZAÇÃO') + '</strong></div>'
+      + '<span class="passe-etiqueta">' + esc(maiusc(p.titulo || 'Passe Diário')) + '</span></header>'
+      + '<div class="passe-meio">'
+      + '<div class="passe-data"><b>' + dia + '</b><span>' + mes + ' ' + ano + '</span><small>' + esc(semana) + '</small></div>'
+      + '<div class="passe-info">'
+      + (p.evento ? '<p class="passe-evento">' + esc(p.evento) + '</p>' : '')
+      + (p.local ? '<p class="passe-local">' + esc(p.local) + '</p>' : '')
+      + '<p class="passe-nome">' + esc(nomeFmt) + '</p>'
+      + '<div class="passe-linha">'
+      + '<div><span class="rot">Acesso</span><span class="val">' + esc(maiusc(p.tipo || 'Visitante')) + '</span></div>'
+      + '<div><span class="rot">Horário</span><span class="val">' + esc(p.horario || 'Dia todo') + '</span></div>'
+      + '</div></div></div>'
+      + '<p class="passe-aviso">Válido somente em <b>' + esc(dataBr(p.data) || '--/--/----') + '</b>. Pessoal e intransferível.</p>'
+      + '</div>'
+      + '<div class="passe-picote" aria-hidden="true"></div>'
+      + '<div class="passe-canhoto">'
+      + '<div class="passe-qr">' + qrSvg(textoQrPasse(p, org, nome, registro)) + '</div>'
+      + '<span class="passe-num">Nº ' + esc(registro || '—') + '</span>'
+      + '<span class="passe-dia">' + esc(dataBr(p.data)) + '</span>'
+      + '</div></div>';
+  }
+
+  /** formato: 'ingresso' (uma página por passe) ou 'a4' (4 por folha, para recortar). */
+  function paginasPasse(p, org, formato) {
+    var v = varsTema(org);
+    var itens = nomesCertificado(p).map(function (nome, i) {
+      var reg = somarRegistro(p.registro, i);
+      return { nome: nome, registro: reg, html: passe(p, org, nome, reg) };
+    });
+    if (formato === 'a4') {
+      var paginas = [];
+      for (var i = 0; i < itens.length; i += 4) {
+        var grupo = itens.slice(i, i + 4);
+        paginas.push({ l: A4.l, a: A4.a, itens: grupo, html:
+          '<section class="pagina pagina-a4-passe" style="' + v + 'width:' + A4.l + 'mm;height:' + A4.a + 'mm">'
+          + grupo.map(function (it) { return '<div class="celula">' + it.html + '</div>'; }).join('')
+          + '<p class="instrucao">Recorte nas linhas tracejadas. O canhoto com o QR Code pode ser destacado na entrada.</p></section>' });
+      }
+      return paginas;
+    }
+    return itens.map(function (it) {
+      return { l: PASSE.l, a: PASSE.a, itens: [it], html:
+        '<section class="pagina pagina-passe" style="' + v + 'width:' + PASSE.l + 'mm;height:' + PASSE.a + 'mm">' + it.html + '</section>' };
+    });
+  }
+
   window.Documentos = {
     TEMAS: TEMAS, tema: tema, esc: esc, dataBr: dataBr, nomeProprio: nomeProprio,
     somarRegistro: somarRegistro, nomesCertificado: nomesCertificado,
-    paginasCartao: paginasCartao, facesCartao: facesCartao, paginasCertificado: paginasCertificado
+    paginasCartao: paginasCartao, facesCartao: facesCartao, paginasCertificado: paginasCertificado,
+    paginasPasse: paginasPasse, SILHUETA: SILHUETA, PASSE: PASSE
   };
 })();

@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var D = window.Documentos;
-  var CHAVE = 'gerador-documentos.v1';
+  var CHAVE = 'gerador-documentos.v2';
   var PX_POR_MM = 96 / 25.4;
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
@@ -18,26 +18,51 @@
   var PADRAO = {
     org: {
       nome: 'Instituto Horizonte', sobrenome: 'Associação Educacional', sigla: 'IH',
-      contato: '(00) 00000-0000 · contato@exemplo.org', frase: 'Unidos pelo mesmo propósito.',
-      logo: '', tema: 'marinho', corEscura: '#1d2a44', corAcento: '#c9a14f',
+      contato: '(41) 99999-0000 · contato@exemplo.org', frase: 'Unidos pelo mesmo propósito.',
+      logo: '', tema: 'floresta', corEscura: '#14332a', corAcento: '#c9a14f',
       assinaturas: [{ nome: 'Ana Ribeiro', cargo: 'Presidente', imagem: '' }, { nome: 'Carlos Menezes', cargo: 'Secretário', imagem: '' }],
-      prefixo: 'IH', seqCarteirinha: 1, seqCertificado: 1
+      prefixo: 'IH', seqCarteirinha: 1, seqCertificado: 1, seqPasse: { data: '', n: 1 }
     },
-    carteirinha: {},
-    certificado: {},
+    carteirinha: null,
+    certificado: null,
+    passe: null,
     historico: []
   };
 
-  function novaCarteirinha() {
-    return { nome: '', cargo: 'Membro', funcao: '', nascimento: '', documento: '', desde: '', foto: '',
-      titulo: 'Carteira de Membro', registro: proximoRegistro('carteirinha'), emissao: hoje(), validade: hoje(2) };
-  }
-  function novoCertificado() {
-    return { titulo: 'Certificado', subtitulo: 'de Participação', abertura: 'Certificamos que', nomes: '',
-      texto: 'participou das atividades promovidas por {organizacao}, cumprindo todos os requisitos para receber este certificado.',
-      cidade: '', data: hoje(), registro: proximoRegistro('certificado'), carga: '',
-      moldura: 'classica', letra: 'cursiva', qr: true };
-  }
+  var TIPOS = ['carteirinha', 'certificado', 'passe'];
+  var NOVO = {
+    carteirinha: function () {
+      return { nome: '', cargo: 'Membro', funcao: '', nascimento: '', documento: '', desde: '', foto: '',
+        titulo: 'Carteira de Membro', registro: proximoRegistro('carteirinha'), emissao: hoje(), validade: hoje(2) };
+    },
+    certificado: function () {
+      return { titulo: 'Certificado', subtitulo: 'de Participação', abertura: 'Certificamos que', nomes: '',
+        texto: 'participou das atividades promovidas por {organizacao}, cumprindo todos os requisitos para receber este certificado.',
+        cidade: '', data: hoje(), registro: proximoRegistro('certificado'), carga: '',
+        moldura: 'classica', letra: 'cursiva', qr: true };
+    },
+    passe: function () {
+      return { titulo: 'Passe Diário', evento: '', local: '', data: hoje(), horario: '', nomes: '', tipo: 'Visitante',
+        registro: proximoRegistro('passe', hoje()) };
+    }
+  };
+
+  // Usuário de teste: tudo preenchido para mostrar como fica.
+  var EXEMPLO = {
+    carteirinha: function () {
+      return Object.assign(NOVO.carteirinha(), { nome: 'Flavio Exemplo', cargo: 'Membro', funcao: 'Coordenador',
+        nascimento: '1988-04-15', documento: '12.345.678-9', desde: '2019-03-10' });
+    },
+    certificado: function () {
+      return Object.assign(NOVO.certificado(), { nomes: 'Flavio Exemplo', subtitulo: 'de Conclusão',
+        texto: 'concluiu o curso de Formação de Líderes promovido por {organizacao}, com carga horária de {carga}, demonstrando dedicação e excelente aproveitamento.',
+        cidade: 'Curitiba/PR', carga: '20 horas' });
+    },
+    passe: function () {
+      return Object.assign(NOVO.passe(), { nomes: 'Flavio Exemplo', evento: 'Encontro Anual 2026',
+        local: 'Auditório Central · Curitiba/PR', horario: '08:00 às 18:00', tipo: 'Visitante' });
+    }
+  };
 
   var estado;
   function carregar() {
@@ -46,13 +71,13 @@
     estado = JSON.parse(JSON.stringify(PADRAO));
     if (salvo && typeof salvo === 'object') {
       Object.assign(estado.org, salvo.org || {});
-      estado.carteirinha = salvo.carteirinha || {};
-      estado.certificado = salvo.certificado || {};
+      TIPOS.forEach(function (t) { estado[t] = salvo[t] || null; });
       estado.historico = Array.isArray(salvo.historico) ? salvo.historico : [];
     }
     while (estado.org.assinaturas.length < 2) estado.org.assinaturas.push({ nome: '', cargo: '', imagem: '' });
-    estado.carteirinha = Object.assign(novaCarteirinha(), estado.carteirinha);
-    estado.certificado = Object.assign(novoCertificado(), estado.certificado);
+    if (!estado.org.seqPasse || typeof estado.org.seqPasse !== 'object') estado.org.seqPasse = { data: '', n: 1 };
+    // Primeira visita (ou documento que ainda não existia): começa com o exemplo preenchido.
+    TIPOS.forEach(function (t) { estado[t] = estado[t] ? Object.assign(NOVO[t](), estado[t]) : EXEMPLO[t](); });
   }
 
   var avisouCheio = false;
@@ -65,11 +90,19 @@
     }
   }
 
-  function proximoRegistro(tipo) {
+  /** Carteirinha e certificado: PREFIXO-ANO-0001. Passe: PREFIXO-AAAAMMDD-001 (recomeça a cada dia). */
+  function proximoRegistro(tipo, dataPasse) {
     var o = (estado && estado.org) || PADRAO.org;
-    var seq = Number(tipo === 'carteirinha' ? o.seqCarteirinha : o.seqCertificado) || 1;
     var prefixo = String(o.prefixo || '').trim();
-    return (prefixo ? prefixo + '-' : '') + new Date().getFullYear() + '-' + ('000' + seq).slice(-4);
+    prefixo = prefixo ? prefixo + '-' : '';
+    if (tipo === 'passe') {
+      var dia = dataPasse || (estado && estado.passe && estado.passe.data) || hoje();
+      var sp = o.seqPasse || {};
+      var n = sp.data === dia ? Number(sp.n) || 1 : 1;
+      return prefixo + dia.replace(/-/g, '') + '-' + ('00' + n).slice(-3);
+    }
+    var seq = Number(tipo === 'carteirinha' ? o.seqCarteirinha : o.seqCertificado) || 1;
+    return prefixo + new Date().getFullYear() + '-' + ('000' + seq).slice(-4);
   }
 
   // ------------------------------------------------------------ avisos
@@ -142,6 +175,7 @@
       agendado = false;
       previaCarteirinha();
       previaCertificado();
+      previaPasse();
       $('#exemplo-registro').textContent = proximoRegistro('carteirinha');
     });
   }
@@ -156,6 +190,7 @@
   }
 
   function formatoCartao() { return ($('input[name=formato-cartao]:checked') || {}).value || 'cartao'; }
+  function formatoPasse() { return ($('input[name=formato-passe]:checked') || {}).value || 'ingresso'; }
 
   var DICAS = {
     cartao: 'PDF com 2 páginas de 85,6 × 54 mm (frente e verso), para impressora de cartão PVC ou gráfica.',
@@ -178,12 +213,29 @@
     $('#contador-certificado').textContent = n === 1 ? '1 certificado' : n + ' certificados · registros ' + paginas[0].registro + ' a ' + paginas[n - 1].registro;
   }
 
+  var DICAS_PASSE = {
+    ingresso: 'Um passe por página (150 × 58 mm), para gráfica ou impressora de etiquetas.',
+    a4: 'Quatro passes por folha A4. Imprima em escala 100%, margens Nenhuma, e recorte nas linhas tracejadas.'
+  };
+
+  function previaPasse() {
+    var v = $('#vitrine-passe');
+    if (!v.offsetParent) return;
+    var itens = D.paginasPasse(estado.passe, estado.org, 'ingresso');
+    v.innerHTML = itens.map(function (p) {
+      return encaixar(v, '<div style="' + p.html.match(/style="([^"]*)"/)[1] + '">' + p.itens[0].html + '</div>', D.PASSE.l, D.PASSE.a, 1.5);
+    }).join('');
+    var n = itens.length;
+    $('#contador-passe').textContent = n === 1 ? '1 passe' : n + ' passes · nº ' + itens[0].itens[0].registro + ' a ' + itens[n - 1].itens[0].registro;
+    $('#dica-passe').textContent = DICAS_PASSE[formatoPasse()];
+  }
+
   // ------------------------------------------------------------ impressão e PDF
 
   function paginasDe(tipo) {
-    return tipo === 'carteirinha'
-      ? D.paginasCartao(estado.carteirinha, estado.org, formatoCartao())
-      : D.paginasCertificado(estado.certificado, estado.org);
+    if (tipo === 'carteirinha') return D.paginasCartao(estado.carteirinha, estado.org, formatoCartao());
+    if (tipo === 'passe') return D.paginasPasse(estado.passe, estado.org, formatoPasse());
+    return D.paginasCertificado(estado.certificado, estado.org);
   }
 
   function prepararImpressao(paginas) {
@@ -199,14 +251,24 @@
 
   function nomeArquivo(tipo, paginas) {
     if (tipo === 'carteirinha') return 'carteirinha-' + slug(estado.carteirinha.nome) + (formatoCartao() === 'a4' ? '-a4' : '') + '.pdf';
+    if (tipo === 'passe') {
+      var todos = [].concat.apply([], paginas.map(function (p) { return p.itens; }));
+      return (todos.length === 1 ? 'passe-' + slug(todos[0].nome) : todos.length + '-passes') + '-' + estado.passe.data + '.pdf';
+    }
     return paginas.length === 1 ? 'certificado-' + slug(paginas[0].nome) + '.pdf' : paginas.length + '-certificados-' + hoje() + '.pdf';
   }
 
   /** Guarda no histórico e avança a numeração se o registro usado era o próximo da fila. */
   function registrar(tipo, paginas) {
-    var itens = tipo === 'carteirinha'
-      ? [{ nome: estado.carteirinha.nome, registro: estado.carteirinha.registro, data: estado.carteirinha.emissao }]
-      : paginas.map(function (p) { return { nome: p.nome, registro: p.registro, data: estado.certificado.data }; });
+    var itens;
+    if (tipo === 'carteirinha') {
+      itens = [{ nome: estado.carteirinha.nome, registro: estado.carteirinha.registro, data: estado.carteirinha.emissao }];
+    } else if (tipo === 'passe') {
+      itens = [].concat.apply([], paginas.map(function (p) { return p.itens; }))
+        .map(function (it) { return { nome: it.nome, registro: it.registro, data: estado.passe.data }; });
+    } else {
+      itens = paginas.map(function (p) { return { nome: p.nome, registro: p.registro, data: estado.certificado.data }; });
+    }
     var agora = new Date().toISOString();
     itens.forEach(function (it) {
       var existente = estado.historico.filter(function (h) {
@@ -216,6 +278,15 @@
       else estado.historico.unshift({ tipo: tipo, nome: it.nome || '(sem nome)', registro: it.registro, data: it.data, em: agora });
     });
     estado.historico = estado.historico.slice(0, 1000);
+    if (tipo === 'passe') {
+      if (itens[0].registro === proximoRegistro('passe')) {
+        var sp = estado.org.seqPasse;
+        estado.org.seqPasse = { data: estado.passe.data, n: (sp.data === estado.passe.data ? Number(sp.n) || 1 : 1) + itens.length };
+      }
+      salvar();
+      desenharHistorico();
+      return;
+    }
     var campo = tipo === 'carteirinha' ? 'seqCarteirinha' : 'seqCertificado';
     if (itens[0].registro === proximoRegistro(tipo)) {
       estado.org[campo] = (Number(estado.org[campo]) || 1) + itens.length;
@@ -355,7 +426,14 @@
     remover.hidden = !url;
   }
   function mostrarLogo() { mostrarImagem($('#logo-mini'), $('#logo-texto'), $('#logo-remover'), estado.org.logo); }
-  function mostrarFoto() { mostrarImagem($('#foto-mini'), $('#foto-texto'), $('#foto-remover'), estado.carteirinha.foto); }
+  /** Sem foto, mostra a silhueta genérica (a mesma que sai na carteirinha). */
+  function mostrarFoto() {
+    var foto = estado.carteirinha.foto;
+    $('#foto-mini').src = foto || D.SILHUETA;
+    $('#foto-mini').hidden = false;
+    $('#foto-texto').hidden = !!foto;
+    $('#foto-remover').hidden = !foto;
+  }
 
   // ------------------------------------------------------------ histórico
 
@@ -364,8 +442,8 @@
     corpo.innerHTML = estado.historico.map(function (h) {
       var em = new Date(h.em);
       var quando = isNaN(em) ? '' : em.toLocaleDateString('pt-BR') + ' ' + em.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-      var cert = h.tipo === 'certificado';
-      return '<tr><td><span class="etiqueta-tipo' + (cert ? ' cert' : '') + '">' + (cert ? 'Certificado' : 'Carteirinha') + '</span></td>'
+      var rotulo = { carteirinha: 'Carteirinha', certificado: 'Certificado', passe: 'Passe diário' }[h.tipo] || h.tipo;
+      return '<tr><td><span class="etiqueta-tipo tipo-' + D.esc(h.tipo) + '">' + rotulo + '</span></td>'
         + '<td>' + D.esc(h.nome) + '</td><td>' + D.esc(h.registro) + '</td><td>' + D.esc(D.dataBr(h.data)) + '</td><td>' + quando + '</td></tr>';
     }).join('');
     $('#historico-vazio').hidden = estado.historico.length > 0;
@@ -412,12 +490,15 @@
   function iniciar() {
     carregar();
 
-    var fCart = $('#form-carteirinha'), fCert = $('#form-certificado'), fOrg = $('#form-organizacao');
-    preencher(fCart, estado.carteirinha);
-    preencher(fCert, estado.certificado);
+    var forms = {
+      carteirinha: $('#form-carteirinha'), certificado: $('#form-certificado'), passe: $('#form-passe')
+    };
+    var fOrg = $('#form-organizacao');
+    TIPOS.forEach(function (t) {
+      preencher(forms[t], estado[t]);
+      ligar(forms[t], function () { return estado[t]; }, atualizar);
+    });
     preencher(fOrg, estado.org);
-    ligar(fCart, function () { return estado.carteirinha; }, atualizar);
-    ligar(fCert, function () { return estado.certificado; }, atualizar);
     ligar(fOrg, function () { return estado.org; }, atualizar);
     desenharTemas();
     desenharAssinaturas();
@@ -425,6 +506,14 @@
     mostrarLogo();
     mostrarFoto();
     desenharHistorico();
+
+    // O número do passe leva a data: ao trocar o dia, pega o próximo número daquele dia.
+    forms.passe.addEventListener('input', function (ev) {
+      if (ev.target.name !== 'data') return;
+      estado.passe.registro = proximoRegistro('passe');
+      preencher(forms.passe, estado.passe);
+      salvar();
+    });
 
     $('#foto').addEventListener('change', function () {
       if (!this.files[0]) return;
@@ -447,36 +536,46 @@
       estado.org.logo = ''; salvar(); mostrarLogo(); atualizar();
     });
 
+    function trocar(tipo, dados) {
+      estado[tipo] = dados;
+      preencher(forms[tipo], dados);
+      if (tipo === 'carteirinha') mostrarFoto();
+      salvar(); atualizar();
+    }
     $$('[data-novo-registro]').forEach(function (b) {
       b.addEventListener('click', function () {
         var tipo = b.dataset.novoRegistro;
         estado[tipo].registro = proximoRegistro(tipo);
-        preencher(tipo === 'carteirinha' ? fCart : fCert, estado[tipo]);
+        preencher(forms[tipo], estado[tipo]);
         salvar(); atualizar();
       });
     });
+    // "Novo": limpa os dados da pessoa e mantém o que costuma se repetir.
+    var MANTER = {
+      carteirinha: ['titulo', 'cargo'],
+      certificado: ['titulo', 'subtitulo', 'abertura', 'texto', 'cidade', 'carga', 'moldura', 'letra', 'qr', 'data'],
+      passe: ['titulo', 'evento', 'local', 'data', 'horario', 'tipo']
+    };
     $$('[data-limpar]').forEach(function (b) {
       b.addEventListener('click', function () {
-        var tipo = b.dataset.limpar;
-        if (tipo === 'carteirinha') {
-          estado.carteirinha = Object.assign(novaCarteirinha(), {
-            titulo: estado.carteirinha.titulo, cargo: estado.carteirinha.cargo });
-          preencher(fCart, estado.carteirinha);
-          mostrarFoto();
-        } else {
-          var c = estado.certificado;
-          estado.certificado = Object.assign(novoCertificado(), {
-            titulo: c.titulo, subtitulo: c.subtitulo, abertura: c.abertura, texto: c.texto, cidade: c.cidade,
-            carga: c.carga, moldura: c.moldura, letra: c.letra, qr: c.qr });
-          preencher(fCert, estado.certificado);
-        }
-        salvar(); atualizar();
+        var tipo = b.dataset.limpar, novo = NOVO[tipo]();
+        MANTER[tipo].forEach(function (k) { novo[k] = estado[tipo][k]; });
+        if (tipo === 'passe') novo.registro = proximoRegistro('passe', novo.data);
+        trocar(tipo, novo);
       });
+    });
+    $$('[data-exemplo]').forEach(function (b) {
+      b.addEventListener('click', function () { trocar(b.dataset.exemplo, EXEMPLO[b.dataset.exemplo]()); aviso('Exemplo do Flavio Exemplo carregado.'); });
+    });
+    $('#restaurar-exemplo').addEventListener('click', function () {
+      if (!confirm('Voltar tudo ao exemplo inicial? Os dados da organização, documentos e histórico deste navegador serão apagados.')) return;
+      localStorage.removeItem(CHAVE);
+      location.reload();
     });
 
     $$('[data-pdf]').forEach(function (b) { b.addEventListener('click', function () { baixarPdf(b.dataset.pdf, b); }); });
     $$('[data-imprimir]').forEach(function (b) { b.addEventListener('click', function () { imprimir(b.dataset.imprimir); }); });
-    $$('input[name=formato-cartao]').forEach(function (r) { r.addEventListener('change', atualizar); });
+    $$('input[name=formato-cartao], input[name=formato-passe]').forEach(function (r) { r.addEventListener('change', atualizar); });
     $$('.menu button').forEach(function (b) { b.addEventListener('click', function () { abrirAba(b.dataset.aba); }); });
     $('#limpar-historico').addEventListener('click', function () {
       if (!confirm('Apagar todo o histórico deste navegador?')) return;

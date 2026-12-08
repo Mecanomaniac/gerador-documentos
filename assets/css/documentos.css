@@ -162,3 +162,59 @@
 .certificado .cert-rodape b { color: var(--escuro); letter-spacing: .2mm; }
 .certificado .cert-qr { width: 17mm; height: 17mm; padding: .7mm; background: #fff; border: .3mm solid var(--acento); }
 .certificado .cert-qr svg { display: block; width: 100%; height: 100%; }
+
+/* ============================================================ PASSE DIÁRIO (150 × 58 mm) */
+
+.passe { position: relative; width: 150mm; height: 58mm; display: flex; overflow: hidden; border-radius: 3mm;
+  background: #fff; color: #1b1f27; font-family: 'Inter', system-ui, sans-serif;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.pagina-passe .passe { border-radius: 0; }
+.passe-corpo { flex: 1; min-width: 0; position: relative; display: flex; flex-direction: column;
+  background: linear-gradient(165deg, #ffffff 0%, var(--claro) 100%); }
+.passe-cab { height: 12mm; display: flex; align-items: center; gap: 2.4mm; padding: 0 4mm; color: #fff; flex: none;
+  background: linear-gradient(100deg, var(--escuro), var(--medio)); border-bottom: .55mm solid var(--acento); }
+.passe-logo { width: 8mm; height: 8mm; object-fit: contain; flex: none; }
+.passe-logo.selo-iniciais { font-size: 2.6mm; }
+.passe-org { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.15; }
+.passe-org span { font-size: 1.6mm; letter-spacing: .25mm; color: var(--acento); font-weight: 600; }
+.passe-org strong { font-family: 'Cinzel', serif; font-size: 3mm; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.passe-etiqueta { flex: none; font-size: 2.1mm; font-weight: 800; letter-spacing: .5mm; color: var(--escuro);
+  background: var(--acento); padding: 1.3mm 2.6mm; border-radius: .8mm; }
+
+.passe-meio { flex: 1; display: flex; align-items: center; gap: 5mm; padding: 2.5mm 5mm 0; min-height: 0; }
+.passe-data { flex: none; width: 25mm; height: 27mm; border-radius: 2mm; background: var(--escuro); color: #fff;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; border: .5mm solid var(--acento); }
+.passe-data b { font-family: 'Cinzel', serif; font-size: 12mm; line-height: 1; color: var(--acento); }
+.passe-data span { font-size: 2.8mm; font-weight: 700; letter-spacing: .5mm; margin-top: .8mm; }
+.passe-data small { font-size: 1.8mm; opacity: .8; margin-top: .6mm; }
+.passe-info { flex: 1; min-width: 0; }
+.passe-evento { font-family: 'Cinzel', serif; font-weight: 700; font-size: 3.6mm; color: var(--escuro); line-height: 1.15;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.passe-local { font-size: 2.2mm; color: #5b6270; margin-top: .5mm; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.passe-nome { font-size: 4.2mm; font-weight: 800; margin-top: 2.4mm; line-height: 1.15; color: #151a22;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.passe-linha { display: flex; gap: 5mm; margin-top: 2.2mm; }
+.passe-linha > div { display: flex; flex-direction: column; border-top: .25mm solid rgba(0,0,0,.12); padding-top: .8mm; min-width: 0; }
+.passe .rot { font-size: 1.5mm; font-weight: 600; letter-spacing: .25mm; text-transform: uppercase; color: var(--medio); }
+.passe .val { font-size: 2.4mm; font-weight: 700; white-space: nowrap; }
+.passe-aviso { flex: none; font-size: 1.9mm; color: #5b6270; padding: 1.6mm 5mm 2.4mm; }
+.passe-aviso b { color: var(--escuro); }
+
+.passe-picote { flex: none; width: 0; position: relative; border-left: .35mm dashed #9aa39d; }
+.passe-picote::before, .passe-picote::after { content: ''; position: absolute; left: -2.2mm; width: 4.4mm; height: 4.4mm;
+  border-radius: 50%; background: #e6ebe5; }
+.passe-picote::before { top: -2.2mm; }
+.passe-picote::after { bottom: -2.2mm; }
+.pagina-passe .passe-picote::before, .pagina-passe .passe-picote::after,
+.pagina-a4-passe .passe-picote::before, .pagina-a4-passe .passe-picote::after { background: #fff; }
+.passe-canhoto { flex: none; width: 38mm; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.2mm;
+  background: var(--claro); }
+.passe-qr { width: 27mm; height: 27mm; padding: .8mm; background: #fff; border: .4mm solid var(--acento); border-radius: 1mm; }
+.passe-qr svg { display: block; width: 100%; height: 100%; }
+.passe-num { font-size: 2mm; font-weight: 700; color: var(--escuro); letter-spacing: .1mm; }
+.passe-dia { font-size: 2.6mm; font-weight: 800; color: #fff; background: var(--escuro); padding: .5mm 2.4mm; border-radius: 4mm; }
+
+.pagina-a4-passe { padding: 12mm 0 0; display: flex; flex-direction: column; align-items: center; gap: 6mm; }
+.pagina-a4-passe .celula { outline: .25mm dashed #8a909b; outline-offset: 1.5mm; }
+.pagina-a4-passe .passe { border-radius: 0; }
+.pagina-a4-passe .instrucao { font-size: 3mm; color: #6b7280; margin-top: 2mm; }
