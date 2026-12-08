@@ -51,7 +51,7 @@
   var EXEMPLO = {
     carteirinha: function () {
       return Object.assign(NOVO.carteirinha(), { nome: 'Flavio Exemplo', cargo: 'Membro', funcao: 'Coordenador',
-        nascimento: '1988-04-15', documento: '12.345.678-9', desde: '2019-03-10' });
+        nascimento: '1998-04-15', documento: '12.345.678-9', desde: '2019-03-10' });
     },
     certificado: function () {
       return Object.assign(NOVO.certificado(), { nomes: 'Flavio Exemplo', subtitulo: 'de Conclusão',
